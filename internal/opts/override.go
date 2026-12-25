@@ -7,6 +7,7 @@ import (
 
 	"github.com/sqlc-dev/plugin-sdk-go/pattern"
 	"github.com/sqlc-dev/plugin-sdk-go/plugin"
+	"github.com/sqlc-dev/plugin-sdk-go/sdk"
 )
 
 type Override struct {
@@ -74,6 +75,12 @@ func (o *Override) Matches(n *plugin.Identifier, defaultSchema string) bool {
 		return false
 	}
 	return true
+}
+
+func (o *Override) MatchesColumn(col *plugin.Column) bool {
+	columnType := sdk.DataType(col.Type)
+	notNull := col.NotNull || col.IsArray
+	return o.DBType != "" && o.DBType == columnType && o.Nullable != notNull && o.Unsigned == col.Unsigned
 }
 
 func (o *Override) parse(req *plugin.GenerateRequest) (err error) {

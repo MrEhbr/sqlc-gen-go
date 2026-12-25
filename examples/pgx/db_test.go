@@ -2,6 +2,8 @@ package db_test
 
 import (
 	"context"
+	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -313,6 +315,31 @@ func TestQueries(t *testing.T) {
 		if count != 3 {
 			t.Errorf("expected 3 rows inserted, got %d", count)
 		}
+	})
+
+	t.Run("WrapErrors", func(t *testing.T) {
+		canceled, cancel := context.WithCancel(ctx)
+		cancel()
+
+		check := func(name string, err error) {
+			t.Helper()
+			if !errors.Is(err, context.Canceled) {
+				t.Errorf("%s: expected context.Canceled, got %v", name, err)
+			} else if !strings.HasPrefix(err.Error(), "query "+name+": ") {
+				t.Errorf("%s: unexpected error message %q", name, err)
+			}
+		}
+
+		_, err := d.Run(canceled, db.GetUser(1))
+		check("GetUser", err)
+		_, err = d.Run(canceled, db.ListUsers())
+		check("ListUsers", err)
+		_, err = d.Run(canceled, db.DeleteUser(1))
+		check("DeleteUser", err)
+		_, err = d.Run(canceled, db.UpdateUserEmail(1, "a@example.com"))
+		check("UpdateUserEmail", err)
+		_, err = d.Run(canceled, db.BulkInsertUsers(nil))
+		check("BulkInsertUsers", err)
 	})
 
 	// Test WithTx - successful transaction

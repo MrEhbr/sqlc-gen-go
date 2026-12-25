@@ -38,6 +38,7 @@ type tmplCtx struct {
 	EmitEnumValidMethod bool
 	EmitAllEnumValues   bool
 	EmitMockExecutor    bool
+	WrapErrors          bool
 	UsesCopyFrom        bool
 	UsesBatch           bool
 	OmitSqlcVersion     bool
@@ -150,6 +151,7 @@ var runtimeNames = map[string]struct{}{
 	"Row": {}, "RowScanner": {}, "ScanValue": {}, "Statement": {}, "NewStatement": {},
 	"Executor": {}, "NewExecutor": {}, "Step": {}, "Expect": {},
 	"StubExecutor": {}, "NewStubExecutor": {}, "ErrBatchAlreadyClosed": {},
+	"WrapErrors": {}, "wrapErrorsQuery": {},
 	"oneQuery": {}, "manyQuery": {}, "execQuery": {}, "execResultQuery": {}, "execLastIDQuery": {},
 }
 
@@ -255,6 +257,7 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, 
 		EmitEnumValidMethod:    options.EmitEnumValidMethod,
 		EmitAllEnumValues:      options.EmitAllEnumValues,
 		EmitMockExecutor:       options.EmitMockExecutor,
+		WrapErrors:             options.WrapErrors,
 		UsesCopyFrom:           usesCopyFrom(queries),
 		UsesBatch:              usesBatch(queries),
 		SQLDriver:              parseDriver(options.SqlPackage),
@@ -458,23 +461,26 @@ func checkNoTimesForMySQLCopyFrom(queries []Query) error {
 
 func filterUnusedStructs(options *opts.Options, enums []Enum, structs []Struct, queries []Query) ([]Enum, []Struct) {
 	keepTypes := make(map[string]struct{})
+	keep := func(typ string) {
+		keepTypes[strings.TrimLeft(typ, "[]")] = struct{}{}
+	}
 
 	for _, query := range queries {
 		if !query.Arg.isEmpty() {
-			keepTypes[query.Arg.Type()] = struct{}{}
+			keep(query.Arg.Type())
 			if query.Arg.IsStruct() {
 				for _, field := range query.Arg.Struct.Fields {
-					keepTypes[field.Type] = struct{}{}
+					keep(field.Type)
 				}
 			}
 		}
 		if query.hasRetType() {
-			keepTypes[query.Ret.Type()] = struct{}{}
+			keep(query.Ret.Type())
 			if query.Ret.IsStruct() {
 				for _, field := range query.Ret.Struct.Fields {
-					keepTypes[field.Type] = struct{}{}
+					keep(field.Type)
 					for _, embedField := range field.EmbedFields {
-						keepTypes[embedField.Type] = struct{}{}
+						keep(embedField.Type)
 					}
 				}
 			}

@@ -58,7 +58,7 @@ func (q {{lowerTitle .MethodName}}Query) Do(ctx context.Context, db DBTX) (int64
 {{range .Comments}}//{{.}}
 {{end -}}
 func {{.MethodName}}({{.Arg.SlicePair}}) Query[int64] {
-	return {{lowerTitle .MethodName}}Query{rows: {{.Arg.Name}}}
+	return {{if $.WrapErrors}}WrapErrors[int64]("{{.MethodName}}", {{end}}{{lowerTitle .MethodName}}Query{rows: {{.Arg.Name}}}{{if $.WrapErrors}}){{end}}
 }
 
 {{end}}

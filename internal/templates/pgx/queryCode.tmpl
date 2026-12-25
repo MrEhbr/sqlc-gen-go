@@ -27,7 +27,7 @@ type {{.Ret.Type}} struct { {{- range .Ret.Struct.Fields}}
 {{range .Comments}}//{{.}}
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[{{.Ret.DefineType}}] {
-	return {{$.PackageQualifier}}NewStatement({{.ConstantName}}{{template "queryArgsPgx" .}}).One({{if .ScannerName}}{{.ScannerName}}{{else}}{{$.PackageQualifier}}ScanValue[{{.Ret.DefineType}}]{{end}})
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{.ConstantName}}{{template "queryArgsPgx" .}}).One({{if .ScannerName}}{{.ScannerName}}{{else}}{{$.PackageQualifier}}ScanValue[{{.Ret.DefineType}}]{{end}}){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 
@@ -35,7 +35,7 @@ func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[{{.Ret.DefineTyp
 {{range .Comments}}//{{.}}
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[[]{{.Ret.DefineType}}] {
-	return {{$.PackageQualifier}}NewStatement({{.ConstantName}}{{template "queryArgsPgx" .}}).Many({{if .ScannerName}}{{.ScannerName}}{{else}}{{$.PackageQualifier}}ScanValue[{{.Ret.DefineType}}]{{end}})
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{.ConstantName}}{{template "queryArgsPgx" .}}).Many({{if .ScannerName}}{{.ScannerName}}{{else}}{{$.PackageQualifier}}ScanValue[{{.Ret.DefineType}}]{{end}}){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 
@@ -43,7 +43,7 @@ func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[[]{{.Ret.DefineT
 {{range .Comments}}//{{.}}
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[int64] {
-	return {{$.PackageQualifier}}NewStatement({{.ConstantName}}{{template "queryArgsPgx" .}}).Exec()
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{.ConstantName}}{{template "queryArgsPgx" .}}).Exec(){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 
@@ -51,7 +51,7 @@ func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[int64] {
 {{range .Comments}}//{{.}}
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[pgconn.CommandTag] {
-	return {{$.PackageQualifier}}NewStatement({{.ConstantName}}{{template "queryArgsPgx" .}}).ExecResult()
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{.ConstantName}}{{template "queryArgsPgx" .}}).ExecResult(){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 

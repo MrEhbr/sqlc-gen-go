@@ -28,7 +28,7 @@ type {{.Ret.Type}} struct { {{- range .Ret.Struct.Fields}}
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[{{.Ret.DefineType}}] {
 	{{- template "sliceStatementStd" .}}
-	return {{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).One({{if .ScannerName}}{{.ScannerName}}{{else}}{{$.PackageQualifier}}ScanValue[{{.Ret.DefineType}}]{{end}})
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).One({{if .ScannerName}}{{.ScannerName}}{{else}}{{$.PackageQualifier}}ScanValue[{{.Ret.DefineType}}]{{end}}){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 
@@ -37,7 +37,7 @@ func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[{{.Ret.DefineTyp
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[[]{{.Ret.DefineType}}] {
 	{{- template "sliceStatementStd" .}}
-	return {{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).Many({{if .ScannerName}}{{.ScannerName}}{{else}}{{$.PackageQualifier}}ScanValue[{{.Ret.DefineType}}]{{end}})
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).Many({{if .ScannerName}}{{.ScannerName}}{{else}}{{$.PackageQualifier}}ScanValue[{{.Ret.DefineType}}]{{end}}){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 
@@ -46,7 +46,7 @@ func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[[]{{.Ret.DefineT
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[int64] {
 	{{- template "sliceStatementStd" .}}
-	return {{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).Exec()
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).Exec(){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 
@@ -55,7 +55,7 @@ func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[int64] {
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[sql.Result] {
 	{{- template "sliceStatementStd" .}}
-	return {{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).ExecResult()
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).ExecResult(){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 
@@ -64,7 +64,7 @@ func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[sql.Result] {
 {{end -}}
 func {{.MethodName}}({{.Arg.Pair}}) {{$.PackageQualifier}}Query[int64] {
 	{{- template "sliceStatementStd" .}}
-	return {{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).ExecLastID()
+	return {{if $.WrapErrors}}{{$.PackageQualifier}}WrapErrors("{{.MethodName}}", {{end}}{{$.PackageQualifier}}NewStatement({{template "statementArgsStd" .}}).ExecLastID(){{if $.WrapErrors}}){{end}}
 }
 {{end}}
 
