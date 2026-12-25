@@ -17,7 +17,7 @@ SELECT COUNT(*) FROM accounts
 `
 
 func CountAccounts() db.Query[int64] {
-	return db.NewStatement(countAccounts).One(db.ScanValue[int64])
+	return db.WrapErrors("CountAccounts", db.NewStatement(countAccounts).One(db.ScanValue[int64]))
 }
 
 const countPosts = `-- name: CountPosts :one
@@ -25,7 +25,7 @@ SELECT COUNT(*) FROM posts
 `
 
 func CountPosts() db.Query[int64] {
-	return db.NewStatement(countPosts).One(db.ScanValue[int64])
+	return db.WrapErrors("CountPosts", db.NewStatement(countPosts).One(db.ScanValue[int64]))
 }
 
 const createAccount = `-- name: CreateAccount :one
@@ -42,7 +42,7 @@ type CreateAccountParams struct {
 }
 
 func CreateAccount(arg CreateAccountParams) db.Query[models.Account] {
-	return db.NewStatement(createAccount, arg.Username, arg.Email, arg.Role, arg.Status).One(scanAccount)
+	return db.WrapErrors("CreateAccount", db.NewStatement(createAccount, arg.Username, arg.Email, arg.Role, arg.Status).One(scanAccount))
 }
 
 const createPost = `-- name: CreatePost :one
@@ -59,7 +59,7 @@ type CreatePostParams struct {
 }
 
 func CreatePost(arg CreatePostParams) db.Query[models.Post] {
-	return db.NewStatement(createPost, arg.AccountID, arg.Title, arg.Content, arg.Published).One(scanPost)
+	return db.WrapErrors("CreatePost", db.NewStatement(createPost, arg.AccountID, arg.Title, arg.Content, arg.Published).One(scanPost))
 }
 
 const deleteAccount = `-- name: DeleteAccount :exec
@@ -68,7 +68,7 @@ WHERE id = $1
 `
 
 func DeleteAccount(id int64) db.Query[int64] {
-	return db.NewStatement(deleteAccount, id).Exec()
+	return db.WrapErrors("DeleteAccount", db.NewStatement(deleteAccount, id).Exec())
 }
 
 const getAccount = `-- name: GetAccount :one
@@ -77,7 +77,7 @@ WHERE id = $1
 `
 
 func GetAccount(id int64) db.Query[models.Account] {
-	return db.NewStatement(getAccount, id).One(scanAccount)
+	return db.WrapErrors("GetAccount", db.NewStatement(getAccount, id).One(scanAccount))
 }
 
 const getAccountByUsername = `-- name: GetAccountByUsername :one
@@ -86,7 +86,7 @@ WHERE username = $1
 `
 
 func GetAccountByUsername(username string) db.Query[models.Account] {
-	return db.NewStatement(getAccountByUsername, username).One(scanAccount)
+	return db.WrapErrors("GetAccountByUsername", db.NewStatement(getAccountByUsername, username).One(scanAccount))
 }
 
 const getPost = `-- name: GetPost :one
@@ -108,7 +108,7 @@ type GetPostRow struct {
 }
 
 func GetPost(id int64) db.Query[GetPostRow] {
-	return db.NewStatement(getPost, id).One(scanGetPostRow)
+	return db.WrapErrors("GetPost", db.NewStatement(getPost, id).One(scanGetPostRow))
 }
 
 const listAccounts = `-- name: ListAccounts :many
@@ -118,7 +118,7 @@ LIMIT $1 OFFSET $2
 `
 
 func ListAccounts(limit int32, offset int32) db.Query[[]models.Account] {
-	return db.NewStatement(listAccounts, limit, offset).Many(scanAccount)
+	return db.WrapErrors("ListAccounts", db.NewStatement(listAccounts, limit, offset).Many(scanAccount))
 }
 
 const listAccountsByRole = `-- name: ListAccountsByRole :many
@@ -128,7 +128,7 @@ ORDER BY created_at DESC
 `
 
 func ListAccountsByRole(role models.UserRole) db.Query[[]models.Account] {
-	return db.NewStatement(listAccountsByRole, role).Many(scanAccount)
+	return db.WrapErrors("ListAccountsByRole", db.NewStatement(listAccountsByRole, role).Many(scanAccount))
 }
 
 const listPostsByAccount = `-- name: ListPostsByAccount :many
@@ -138,7 +138,7 @@ ORDER BY created_at DESC
 `
 
 func ListPostsByAccount(accountID int64) db.Query[[]models.Post] {
-	return db.NewStatement(listPostsByAccount, accountID).Many(scanPost)
+	return db.WrapErrors("ListPostsByAccount", db.NewStatement(listPostsByAccount, accountID).Many(scanPost))
 }
 
 const publishPost = `-- name: PublishPost :execrows
@@ -148,7 +148,7 @@ WHERE id = $1 AND published = false
 `
 
 func PublishPost(id int64) db.Query[int64] {
-	return db.NewStatement(publishPost, id).Exec()
+	return db.WrapErrors("PublishPost", db.NewStatement(publishPost, id).Exec())
 }
 
 const updateAccountStatus = `-- name: UpdateAccountStatus :execrows
@@ -158,7 +158,7 @@ WHERE id = $1
 `
 
 func UpdateAccountStatus(iD int64, status models.AccountStatus) db.Query[int64] {
-	return db.NewStatement(updateAccountStatus, iD, status).Exec()
+	return db.WrapErrors("UpdateAccountStatus", db.NewStatement(updateAccountStatus, iD, status).Exec())
 }
 
 func scanAccount(row pgx.Row) (models.Account, error) {

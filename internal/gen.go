@@ -38,6 +38,7 @@ type tmplCtx struct {
 	EmitEnumValidMethod bool
 	EmitAllEnumValues   bool
 	EmitMockExecutor    bool
+	WrapErrors          bool
 	UsesCopyFrom        bool
 	UsesBatch           bool
 	OmitSqlcVersion     bool
@@ -150,6 +151,7 @@ var runtimeNames = map[string]struct{}{
 	"Row": {}, "RowScanner": {}, "ScanValue": {}, "Statement": {}, "NewStatement": {},
 	"Executor": {}, "NewExecutor": {}, "Step": {}, "Expect": {},
 	"StubExecutor": {}, "NewStubExecutor": {}, "ErrBatchAlreadyClosed": {},
+	"WrapErrors": {}, "wrapErrorsQuery": {},
 	"oneQuery": {}, "manyQuery": {}, "execQuery": {}, "execResultQuery": {}, "execLastIDQuery": {},
 }
 
@@ -255,6 +257,7 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, 
 		EmitEnumValidMethod:    options.EmitEnumValidMethod,
 		EmitAllEnumValues:      options.EmitAllEnumValues,
 		EmitMockExecutor:       options.EmitMockExecutor,
+		WrapErrors:             options.WrapErrors,
 		UsesCopyFrom:           usesCopyFrom(queries),
 		UsesBatch:              usesBatch(queries),
 		SQLDriver:              parseDriver(options.SqlPackage),

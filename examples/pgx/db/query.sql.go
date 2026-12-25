@@ -14,7 +14,7 @@ SELECT COUNT(*) FROM users
 `
 
 func CountUsers() Query[int64] {
-	return NewStatement(countUsers).One(ScanValue[int64])
+	return WrapErrors("CountUsers", NewStatement(countUsers).One(ScanValue[int64]))
 }
 
 const createPost = `-- name: CreatePost :one
@@ -30,7 +30,7 @@ type CreatePostParams struct {
 }
 
 func CreatePost(arg CreatePostParams) Query[Post] {
-	return NewStatement(createPost, arg.AuthorID, arg.Title, arg.Body).One(scanPost)
+	return WrapErrors("CreatePost", NewStatement(createPost, arg.AuthorID, arg.Title, arg.Body).One(scanPost))
 }
 
 const createUser = `-- name: CreateUser :one
@@ -46,7 +46,7 @@ type CreateUserParams struct {
 }
 
 func CreateUser(arg CreateUserParams) Query[User] {
-	return NewStatement(createUser, arg.Name, arg.Email, arg.Status).One(scanUser)
+	return WrapErrors("CreateUser", NewStatement(createUser, arg.Name, arg.Email, arg.Status).One(scanUser))
 }
 
 const deleteUser = `-- name: DeleteUser :exec
@@ -55,7 +55,7 @@ WHERE id = $1
 `
 
 func DeleteUser(id int64) Query[int64] {
-	return NewStatement(deleteUser, id).Exec()
+	return WrapErrors("DeleteUser", NewStatement(deleteUser, id).Exec())
 }
 
 const getPostWithAuthor = `-- name: GetPostWithAuthor :one
@@ -71,7 +71,7 @@ type GetPostWithAuthorRow struct {
 }
 
 func GetPostWithAuthor(id int64) Query[GetPostWithAuthorRow] {
-	return NewStatement(getPostWithAuthor, id).One(scanGetPostWithAuthorRow)
+	return WrapErrors("GetPostWithAuthor", NewStatement(getPostWithAuthor, id).One(scanGetPostWithAuthorRow))
 }
 
 const getUser = `-- name: GetUser :one
@@ -80,7 +80,7 @@ WHERE id = $1
 `
 
 func GetUser(id int64) Query[User] {
-	return NewStatement(getUser, id).One(scanUser)
+	return WrapErrors("GetUser", NewStatement(getUser, id).One(scanUser))
 }
 
 const getUserForUpdate = `-- name: GetUserForUpdate :one
@@ -90,7 +90,7 @@ FOR UPDATE
 `
 
 func GetUserForUpdate(id int64) Query[User] {
-	return NewStatement(getUserForUpdate, id).One(scanUser)
+	return WrapErrors("GetUserForUpdate", NewStatement(getUserForUpdate, id).One(scanUser))
 }
 
 const listPostsWithAuthor = `-- name: ListPostsWithAuthor :many
@@ -106,7 +106,7 @@ type ListPostsWithAuthorRow struct {
 }
 
 func ListPostsWithAuthor() Query[[]ListPostsWithAuthorRow] {
-	return NewStatement(listPostsWithAuthor).Many(scanListPostsWithAuthorRow)
+	return WrapErrors("ListPostsWithAuthor", NewStatement(listPostsWithAuthor).Many(scanListPostsWithAuthorRow))
 }
 
 const listUsers = `-- name: ListUsers :many
@@ -115,7 +115,7 @@ ORDER BY created_at DESC
 `
 
 func ListUsers() Query[[]User] {
-	return NewStatement(listUsers).Many(scanUser)
+	return WrapErrors("ListUsers", NewStatement(listUsers).Many(scanUser))
 }
 
 const updateUserEmail = `-- name: UpdateUserEmail :execrows
@@ -125,7 +125,7 @@ WHERE id = $1
 `
 
 func UpdateUserEmail(iD int64, email string) Query[int64] {
-	return NewStatement(updateUserEmail, iD, email).Exec()
+	return WrapErrors("UpdateUserEmail", NewStatement(updateUserEmail, iD, email).Exec())
 }
 
 func scanPost(row pgx.Row) (Post, error) {

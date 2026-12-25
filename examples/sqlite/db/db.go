@@ -188,6 +188,24 @@ func (q execLastIDQuery) Do(ctx context.Context, db DBTX) (int64, error) {
 	return result.LastInsertId()
 }
 
+// WrapErrors prefixes errors returned by q with "query <name>: ".
+func WrapErrors[T any](name string, q Query[T]) Query[T] {
+	return wrapErrorsQuery[T]{q, name}
+}
+
+type wrapErrorsQuery[T any] struct {
+	Query[T]
+	name string
+}
+
+func (q wrapErrorsQuery[T]) Do(ctx context.Context, db DBTX) (T, error) {
+	v, err := q.Query.Do(ctx, db)
+	if err != nil {
+		return v, fmt.Errorf("query %s: %w", q.name, err)
+	}
+	return v, nil
+}
+
 // Executor implements QueryExecutor using DBTX
 type Executor struct {
 	db       DBTX

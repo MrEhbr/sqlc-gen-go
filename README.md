@@ -120,6 +120,7 @@ This fork adds new options for organizing generated code into separate packages:
 It also supports options from upstream v1.6.0:
 
 - `emit_pointers_for_null_enum_types` - Overrides `emit_pointers_for_null_types` for enums (pgx only)
+- `wrap_errors` - Prefixes errors with the query name (`query GetUser: no rows in result set`). Compare with `errors.Is(err, sql.ErrNoRows)` rather than `==`. Errors passed to `:batch*` callbacks are not wrapped, and `StubExecutor` returns the `Expect` error as is
 
 See [Building from source](#building-from-source) and [Configuration Examples](#configuration-examples) below.
 

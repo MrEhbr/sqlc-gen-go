@@ -26,6 +26,12 @@ func TestValidateGeneratedNames(t *testing.T) {
 			wantErr: true,
 		},
 		{
+			name:    "error wrapper collides",
+			options: opts.Options{Package: "db"},
+			query:   Query{Cmd: metadata.CmdOne, MethodName: "WrapErrors", ConstantName: "wrapErrors"},
+			wantErr: true,
+		},
+		{
 			name:    "constant name collides",
 			options: opts.Options{Package: "db"},
 			query:   Query{Cmd: metadata.CmdMany, MethodName: "OneQuery", ConstantName: "oneQuery"},

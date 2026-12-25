@@ -59,5 +59,5 @@ func (q bulkInsertUsersQuery) Do(ctx context.Context, db DBTX) (int64, error) {
 }
 
 func BulkInsertUsers(arg []BulkInsertUsersParams) Query[int64] {
-	return bulkInsertUsersQuery{rows: arg}
+	return WrapErrors[int64]("BulkInsertUsers", bulkInsertUsersQuery{rows: arg})
 }
