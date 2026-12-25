@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [1.1.0](https://github.com/MrEhbr/sqlc-gen-go/compare/v1.0.0..v1.1.0) - 2026-12-25
+
+### Bug Fixes
+
+- **(gen)** keep array enums when omitting unused structs - ([a001f57](https://github.com/MrEhbr/sqlc-gen-go/commit/a001f5724bfc90528ccbe28040dbb6eb52b60e95)) - Aleksei Burmistrov
+- **(gen)** fix enum types in split-package mode - ([9abaf24](https://github.com/MrEhbr/sqlc-gen-go/commit/9abaf24ed0d8a7a5174ff9f2e136206f26bcf63d)) - Aleksei Burmistrov
+- **(templates)** roll back WithTx when fn panics - ([e491f06](https://github.com/MrEhbr/sqlc-gen-go/commit/e491f0657e52d953e8a46e7eac3791854524593e)) - skilledmeyoda
+
+### CI/CD
+
+- regenerate examples and check for drift - ([733079d](https://github.com/MrEhbr/sqlc-gen-go/commit/733079d8925284fb4e18285355ca50f8f7bda7f0)) - Aleksei Burmistrov
+
+### Features
+
+- add wrap_errors option - ([d0f829a](https://github.com/MrEhbr/sqlc-gen-go/commit/d0f829a7efc8edbfd210db744071d55b24bc0211)) - Aleksei Burmistrov
+
+### Miscellaneous Chores
+
+- **(ci)** bump golangci-lint-action to v9 - ([4169234](https://github.com/MrEhbr/sqlc-gen-go/commit/41692345523a53e14fd61d5912b8cc3e85fe983a)) - Aleksei Burmistrov
+
+---
 ## [1.0.0](https://github.com/MrEhbr/sqlc-gen-go/compare/v0.3.2..v1.0.0) - 2026-09-25
 
 ### Features
