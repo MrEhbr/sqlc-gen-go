@@ -117,6 +117,10 @@ This fork adds new options for organizing generated code into separate packages:
 - `db_package_import_path` - Import path for db package (used when queries are in separate package)
 - `output_query_files_directory` - Subdirectory for query files (e.g., `"queries"`)
 
+It also supports options from upstream v1.6.0:
+
+- `emit_pointers_for_null_enum_types` - Overrides `emit_pointers_for_null_types` for enums (pgx only)
+
 See [Building from source](#building-from-source) and [Configuration Examples](#configuration-examples) below.
 
 ## Usage
