@@ -179,6 +179,12 @@ func (e *Executor) WithTx(ctx context.Context, fn func(QueryExecutor) error) err
 	if err != nil {
 		return err
 	}
+	defer func() {
+		if p := recover(); p != nil {
+			_ = tx.Rollback(ctx)
+			panic(p)
+		}
+	}()
 
 	executor := NewExecutor(tx)
 
