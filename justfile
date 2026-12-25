@@ -24,8 +24,9 @@ wasm:
 # Generate code for all examples
 generate: wasm
     #!/usr/bin/env bash
-    for mod in $(go list -f '{{{{.Dir}}' -m | grep examples | xargs); do
-      cd $mod && sqlc generate
+    set -euo pipefail
+    for dir in examples/*/; do
+      (cd "$dir" && sqlc generate)
     done
 # Clean all build artifacts
 clean:
