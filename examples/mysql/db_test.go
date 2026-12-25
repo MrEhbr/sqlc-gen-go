@@ -313,6 +313,22 @@ func TestQueries(t *testing.T) {
 		}
 	})
 
+	// Test WithTx - rollback on panic
+	t.Run("WithTx_Panic", func(t *testing.T) {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Error("expected panic to propagate")
+				}
+			}()
+			_ = d.WithTx(ctx, func(db.DB) error { panic("boom") })
+		}()
+
+		if n := database.Stats().InUse; n != 0 {
+			t.Errorf("expected no connections in use, got %d", n)
+		}
+	})
+
 	// Test WithTx - rollback on error
 	t.Run("WithTx_Rollback", func(t *testing.T) {
 		var createdID int64
