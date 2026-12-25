@@ -7,6 +7,8 @@ CREATE TABLE accounts (
   email TEXT NOT NULL UNIQUE,
   role user_role NOT NULL DEFAULT 'user',
   status account_status NOT NULL DEFAULT 'active',
+  previous_status account_status,
+  extra_roles user_role[] NOT NULL DEFAULT '{}',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

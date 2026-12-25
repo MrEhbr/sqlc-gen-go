@@ -155,3 +155,24 @@ func TestFilterUnusedStructs_ArrayEnums(t *testing.T) {
 		})
 	}
 }
+
+func TestTrimPackageQualifier(t *testing.T) {
+	tests := []struct {
+		typ  string
+		want string
+	}{
+		{typ: "models.Mood", want: "Mood"},
+		{typ: "*models.Mood", want: "*Mood"},
+		{typ: "[]models.Mood", want: "[]Mood"},
+		{typ: "[][]models.Mood", want: "[][]Mood"},
+		{typ: "[]byte", want: "[]byte"},
+		{typ: "[]pgtype.Text", want: "[]pgtype.Text"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.typ, func(t *testing.T) {
+			if got := trimPackageQualifier(tc.typ, "models"); got != tc.want {
+				t.Errorf("trimPackageQualifier() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

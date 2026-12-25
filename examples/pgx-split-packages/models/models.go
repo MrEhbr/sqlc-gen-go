@@ -98,13 +98,15 @@ func (ns NullUserRole) Value() (driver.Value, error) {
 }
 
 type Account struct {
-	ID        int64              `json:"id"`
-	Username  string             `json:"username"`
-	Email     string             `json:"email"`
-	Role      UserRole           `json:"role"`
-	Status    AccountStatus      `json:"status"`
-	CreatedAt pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+	ID             int64              `json:"id"`
+	Username       string             `json:"username"`
+	Email          string             `json:"email"`
+	Role           UserRole           `json:"role"`
+	Status         AccountStatus      `json:"status"`
+	PreviousStatus *AccountStatus     `json:"previous_status"`
+	ExtraRoles     []UserRole         `json:"extra_roles"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
 }
 
 type Post struct {

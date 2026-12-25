@@ -289,13 +289,13 @@ func generate(req *plugin.GenerateRequest, options *opts.Options, enums []Enum, 
 	}
 
 	funcMap := template.FuncMap{
-		"lowerTitle": sdk.LowerTitle,
-		"comment":    sdk.DoubleSlashComment,
-		"escape":     sdk.EscapeBacktick,
-		"imports":    i.Imports,
-		"hasImports": i.HasImports,
-		"hasPrefix":  strings.HasPrefix,
-		"trimPrefix": strings.TrimPrefix,
+		"lowerTitle":           sdk.LowerTitle,
+		"comment":              sdk.DoubleSlashComment,
+		"escape":               sdk.EscapeBacktick,
+		"imports":              i.Imports,
+		"hasImports":           i.HasImports,
+		"hasPrefix":            strings.HasPrefix,
+		"trimPackageQualifier": trimPackageQualifier,
 
 		// These methods are Go specific, they do not belong in the codegen package
 		// (as that is language independent)
@@ -511,4 +511,10 @@ func filterUnusedStructs(options *opts.Options, enums []Enum, structs []Struct, 
 	}
 
 	return keepEnums, keepStructs
+}
+
+// trimPackageQualifier turns []pkg.T into []T and *pkg.T into *T.
+func trimPackageQualifier(typ, pkg string) string {
+	base := trimSliceAndPointerPrefix(typ)
+	return strings.TrimSuffix(typ, base) + strings.TrimPrefix(base, pkg+".")
 }
