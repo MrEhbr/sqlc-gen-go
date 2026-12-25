@@ -458,23 +458,26 @@ func checkNoTimesForMySQLCopyFrom(queries []Query) error {
 
 func filterUnusedStructs(options *opts.Options, enums []Enum, structs []Struct, queries []Query) ([]Enum, []Struct) {
 	keepTypes := make(map[string]struct{})
+	keep := func(typ string) {
+		keepTypes[strings.TrimLeft(typ, "[]")] = struct{}{}
+	}
 
 	for _, query := range queries {
 		if !query.Arg.isEmpty() {
-			keepTypes[query.Arg.Type()] = struct{}{}
+			keep(query.Arg.Type())
 			if query.Arg.IsStruct() {
 				for _, field := range query.Arg.Struct.Fields {
-					keepTypes[field.Type] = struct{}{}
+					keep(field.Type)
 				}
 			}
 		}
 		if query.hasRetType() {
-			keepTypes[query.Ret.Type()] = struct{}{}
+			keep(query.Ret.Type())
 			if query.Ret.IsStruct() {
 				for _, field := range query.Ret.Struct.Fields {
-					keepTypes[strings.TrimPrefix(field.Type, "[]")] = struct{}{}
+					keep(field.Type)
 					for _, embedField := range field.EmbedFields {
-						keepTypes[embedField.Type] = struct{}{}
+						keep(embedField.Type)
 					}
 				}
 			}

@@ -108,3 +108,44 @@ func TestAssignScanners(t *testing.T) {
 		}
 	}
 }
+
+func TestFilterUnusedStructs_ArrayEnums(t *testing.T) {
+	structOf := func(typ string) QueryValue {
+		return QueryValue{Name: "i", Struct: &Struct{Name: "Row", Fields: []Field{{Name: "Moods", Type: typ}}}}
+	}
+	tests := []struct {
+		name     string
+		options  opts.Options
+		query    Query
+		wantKeep bool
+	}{
+		{name: "result field", query: Query{Ret: structOf("[]Mood")}, wantKeep: true},
+		{name: "single result", query: Query{Ret: QueryValue{Name: "moods", Typ: "[]Mood"}}, wantKeep: true},
+		{name: "single param", query: Query{Arg: QueryValue{Name: "moods", Typ: "[]Mood"}}, wantKeep: true},
+		{name: "param field", query: Query{Arg: structOf("[]Mood")}, wantKeep: true},
+		{name: "nested array", query: Query{Arg: QueryValue{Name: "moods", Typ: "[][]Mood"}}, wantKeep: true},
+		{
+			name: "embedded field",
+			query: Query{Ret: QueryValue{Name: "i", Struct: &Struct{Name: "Row", Fields: []Field{
+				{Name: "Person", Type: "Person", EmbedFields: []Field{{Name: "Moods", Type: "[]Mood"}}},
+			}}}},
+			wantKeep: true,
+		},
+		{
+			name:     "separate models package",
+			options:  opts.Options{OutputModelsPackage: "models", ModelsPackageImportPath: "example.com/models"},
+			query:    Query{Ret: QueryValue{Name: "moods", Typ: "[]models.Mood"}},
+			wantKeep: true,
+		},
+		{name: "unused", query: Query{Ret: QueryValue{Name: "name", Typ: "string"}}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			tc.query.Cmd = metadata.CmdMany
+			enums, _ := filterUnusedStructs(&tc.options, []Enum{{Name: "Mood"}}, nil, []Query{tc.query})
+			if got := len(enums) == 1; got != tc.wantKeep {
+				t.Errorf("enum kept = %v, want %v", got, tc.wantKeep)
+			}
+		})
+	}
+}
