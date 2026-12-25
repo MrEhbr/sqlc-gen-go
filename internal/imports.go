@@ -255,6 +255,8 @@ func buildImports(options *opts.Options, queries []Query, outputFile OutputFile,
 		}
 	}
 
+	// MySQL :copyfrom params structs are declared in the query file, not in copyfrom.go.
+	argStructInQueryFile := outputFile == OutputFileCopyfrom && options.SqlDriver == string(opts.SQLDriverGoSQLDriverMySQL)
 	requiresModelsPackageImport := func() bool {
 		if options.ModelsPackageImportPath == "" {
 			return false
@@ -262,28 +264,28 @@ func buildImports(options *opts.Options, queries []Query, outputFile OutputFile,
 
 		for _, q := range queries {
 			// Check if the return type is from models package (possibly a model struct or an enum)
-			if q.hasRetType() && strings.HasPrefix(q.Ret.Type(), options.OutputModelsPackage+".") {
+			if q.hasRetType() && hasPrefixIgnoringSliceAndPointerPrefix(q.Ret.Type(), options.OutputModelsPackage+".") {
 				return true
 			}
 
 			// Check if the return type struct contains a type from models package (possibly an enum field or an embedded struct)
 			if q.hasRetType() && q.Ret.IsStruct() {
 				for _, f := range q.Ret.Struct.Fields {
-					if strings.HasPrefix(f.Type, options.OutputModelsPackage+".") {
+					if hasPrefixIgnoringSliceAndPointerPrefix(f.Type, options.OutputModelsPackage+".") {
 						return true
 					}
 				}
 			}
 
 			// Check if the argument type is from models package (possibly an enum)
-			if !q.Arg.isEmpty() && strings.HasPrefix(q.Arg.Type(), options.OutputModelsPackage+".") {
+			if !q.Arg.isEmpty() && hasPrefixIgnoringSliceAndPointerPrefix(q.Arg.Type(), options.OutputModelsPackage+".") {
 				return true
 			}
 
 			// Check if the argument struct contains a type from models package (possibly an enum field)
-			if !q.Arg.isEmpty() && q.Arg.IsStruct() {
+			if !q.Arg.isEmpty() && q.Arg.IsStruct() && !argStructInQueryFile {
 				for _, f := range q.Arg.Struct.Fields {
-					if strings.HasPrefix(f.Type, options.OutputModelsPackage+".") {
+					if hasPrefixIgnoringSliceAndPointerPrefix(f.Type, options.OutputModelsPackage+".") {
 						return true
 					}
 				}
@@ -531,9 +533,7 @@ func (i *importer) batchImports() fileImports {
 }
 
 func trimSliceAndPointerPrefix(v string) string {
-	v = strings.TrimPrefix(v, "[]")
-	v = strings.TrimPrefix(v, "*")
-	return v
+	return strings.TrimLeft(v, "[]*")
 }
 
 func hasPrefixIgnoringSliceAndPointerPrefix(s, prefix string) bool {

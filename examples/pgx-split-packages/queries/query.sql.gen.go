@@ -31,7 +31,7 @@ func CountPosts() db.Query[int64] {
 const createAccount = `-- name: CreateAccount :one
 INSERT INTO accounts (username, email, role, status)
 VALUES ($1, $2, $3, $4)
-RETURNING id, username, email, role, status, created_at, updated_at
+RETURNING id, username, email, role, status, previous_status, extra_roles, created_at, updated_at
 `
 
 type CreateAccountParams struct {
@@ -72,7 +72,7 @@ func DeleteAccount(id int64) db.Query[int64] {
 }
 
 const getAccount = `-- name: GetAccount :one
-SELECT id, username, email, role, status, created_at, updated_at FROM accounts
+SELECT id, username, email, role, status, previous_status, extra_roles, created_at, updated_at FROM accounts
 WHERE id = $1
 `
 
@@ -81,7 +81,7 @@ func GetAccount(id int64) db.Query[models.Account] {
 }
 
 const getAccountByUsername = `-- name: GetAccountByUsername :one
-SELECT id, username, email, role, status, created_at, updated_at FROM accounts
+SELECT id, username, email, role, status, previous_status, extra_roles, created_at, updated_at FROM accounts
 WHERE username = $1
 `
 
@@ -112,7 +112,7 @@ func GetPost(id int64) db.Query[GetPostRow] {
 }
 
 const listAccounts = `-- name: ListAccounts :many
-SELECT id, username, email, role, status, created_at, updated_at FROM accounts
+SELECT id, username, email, role, status, previous_status, extra_roles, created_at, updated_at FROM accounts
 ORDER BY created_at DESC
 LIMIT $1 OFFSET $2
 `
@@ -122,7 +122,7 @@ func ListAccounts(limit int32, offset int32) db.Query[[]models.Account] {
 }
 
 const listAccountsByRole = `-- name: ListAccountsByRole :many
-SELECT id, username, email, role, status, created_at, updated_at FROM accounts
+SELECT id, username, email, role, status, previous_status, extra_roles, created_at, updated_at FROM accounts
 WHERE role = $1
 ORDER BY created_at DESC
 `
@@ -169,6 +169,8 @@ func scanAccount(row pgx.Row) (models.Account, error) {
 		&i.Email,
 		&i.Role,
 		&i.Status,
+		&i.PreviousStatus,
+		&i.ExtraRoles,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)

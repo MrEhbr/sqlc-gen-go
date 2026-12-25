@@ -102,3 +102,41 @@ func TestAddExtraGoStructTags_DBTypeOverride(t *testing.T) {
 		})
 	}
 }
+
+func TestGoType_MySQLEnum(t *testing.T) {
+	const single = `{"package": "db"}`
+	const split = `{"package": "db", "output_models_package": "models", "models_package_import_path": "example.com/models"}`
+	tests := []struct {
+		name    string
+		options string
+		dbType  string
+		notNull bool
+		want    string
+	}{
+		{name: "single package", options: single, dbType: "users_mood", notNull: true, want: "UsersMood"},
+		{name: "single package nullable", options: single, dbType: "users_mood", want: "NullUsersMood"},
+		{name: "split package", options: split, dbType: "users_mood", notNull: true, want: "models.UsersMood"},
+		{name: "split package nullable", options: split, dbType: "users_mood", want: "models.NullUsersMood"},
+		{name: "split package other schema", options: split, dbType: "posts_state", notNull: true, want: "models.BlogPostsState"},
+		{name: "split package other schema nullable", options: split, dbType: "posts_state", want: "models.NullBlogPostsState"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			req := &plugin.GenerateRequest{
+				Settings: &plugin.Settings{Engine: "mysql"},
+				Catalog: &plugin.Catalog{
+					DefaultSchema: "public",
+					Schemas: []*plugin.Schema{
+						{Name: "public", Enums: []*plugin.Enum{{Name: "users_mood", Vals: []string{"ok"}}}},
+						{Name: "blog", Enums: []*plugin.Enum{{Name: "posts_state", Vals: []string{"draft"}}}},
+					},
+				},
+			}
+			options := parseTestOptions(t, req, tc.options)
+			col := &plugin.Column{Name: "c", NotNull: tc.notNull, Type: &plugin.Identifier{Name: tc.dbType}}
+			if got := goType(req, options, col); got != tc.want {
+				t.Errorf("goType() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

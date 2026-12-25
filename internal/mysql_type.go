@@ -121,17 +121,17 @@ func mysqlType(req *plugin.GenerateRequest, options *opts.Options, col *plugin.C
 		for _, schema := range req.Catalog.Schemas {
 			for _, enum := range schema.Enums {
 				if enum.Name == columnType {
-					if notNull {
-						if schema.Name == req.Catalog.DefaultSchema {
-							return StructName(enum.Name, options)
-						}
-						return StructName(schema.Name+"_"+enum.Name, options)
-					} else {
-						if schema.Name == req.Catalog.DefaultSchema {
-							return "Null" + StructName(enum.Name, options)
-						}
-						return "Null" + StructName(schema.Name+"_"+enum.Name, options)
+					name := StructName(enum.Name, options)
+					if schema.Name != req.Catalog.DefaultSchema {
+						name = StructName(schema.Name+"_"+enum.Name, options)
 					}
+					if !notNull {
+						name = "Null" + name
+					}
+					if options.ModelsPackageImportPath != "" {
+						name = options.OutputModelsPackage + "." + name
+					}
+					return name
 				}
 			}
 		}
