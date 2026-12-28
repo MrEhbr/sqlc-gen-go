@@ -81,11 +81,20 @@ func Parse(req *plugin.GenerateRequest) (*Options, error) {
 
 func parseOpts(req *plugin.GenerateRequest) (*Options, error) {
 	var options Options
-	if len(req.PluginOptions) == 0 {
+	if len(req.GlobalOptions) == 0 && len(req.PluginOptions) == 0 {
 		return &options, nil
 	}
-	if err := json.Unmarshal(req.PluginOptions, &options); err != nil {
-		return nil, fmt.Errorf("unmarshalling plugin options: %w", err)
+	if len(req.GlobalOptions) > 0 {
+		if err := json.Unmarshal(req.GlobalOptions, &options); err != nil {
+			return nil, fmt.Errorf("unmarshalling global options: %w", err)
+		}
+		// Parse adds the global overrides and renames.
+		options.Overrides, options.Rename = nil, nil
+	}
+	if len(req.PluginOptions) > 0 {
+		if err := json.Unmarshal(req.PluginOptions, &options); err != nil {
+			return nil, fmt.Errorf("unmarshalling plugin options: %w", err)
+		}
 	}
 
 	if options.Package == "" {

@@ -293,6 +293,48 @@ queries/
 └── query.sql.gen.go         # Query constructors (package queries, imports models + db)
 ```
 
+### Shared Options for Several Query Packages
+
+Options under the top-level `options.<plugin name>` apply to every `sql` block. A block sets only what differs, and its value wins. `overrides` and `rename` of both are combined.
+
+```yaml
+version: '2'
+plugins:
+- name: golang
+  wasm:
+    url: file:///path/to/bin/sqlc-gen-go.wasm
+    sha256: ""
+options:
+  golang:
+    package: db
+    sql_package: pgx/v5
+    output_db_file_name: db/db.go
+    db_package_import_path: github.com/yourorg/yourproject/db
+    output_models_package: models
+    output_models_file_name: models/models.go
+    models_package_import_path: github.com/yourorg/yourproject/models
+    output_queries_package: queries
+sql:
+- schema: schema.sql
+  queries: users/internal/queries
+  engine: postgresql
+  codegen:
+  - plugin: golang
+    out: .
+    options:
+      output_query_files_directory: users/internal/queries
+- schema: schema.sql
+  queries: orders/internal/queries
+  engine: postgresql
+  codegen:
+  - plugin: golang
+    out: .
+    options:
+      output_query_files_directory: orders/internal/queries
+```
+
+Every block writes the same `db/db.go` and `models/models.go`. Leave `omit_unused_structs` off here: with it, each block writes only the models that its own queries use, and the last one written stays.
+
 ## Building from source
 
 ### Requirements
