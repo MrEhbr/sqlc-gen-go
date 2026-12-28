@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [1.2.0](https://github.com/MrEhbr/sqlc-gen-go/compare/v1.1.0..v1.2.0) - 2026-12-28
+
+### Features
+
+- share plugin options between sql blocks - ([cb8d9e9](https://github.com/MrEhbr/sqlc-gen-go/commit/cb8d9e9324e54751794d6e0a6429dbb7b3c2635f)) - Aleksei Burmistrov
+
+---
 ## [1.1.0](https://github.com/MrEhbr/sqlc-gen-go/compare/v1.0.0..v1.1.0) - 2026-12-25
 
 ### Bug Fixes
